@@ -34,6 +34,7 @@ const DOMAIN_OVERRIDES = {
   'Omi AI': 'omi.me',
   'Dytective': 'changedyslexia.org',
   'PictogramAgenda': 'pictogramagenda.es',
+  'TeAcompaño': 'teacompanio.com.ar',
 }
 
 function domainFor(tool) {
