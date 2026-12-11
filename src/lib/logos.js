@@ -22,6 +22,7 @@ export function slugify(nombre) {
 export const MANUAL_LOGOS = {
   'MundoDIVERgente': 'logos-manual/mundodivergente.png',
   'Bluvi': 'logos-manual/bluvi.png',
+  'TeAcompaño': 'logos-manual/teacompanio.png',
 }
 
 export function logoSrc(nombre) {
