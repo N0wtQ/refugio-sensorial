@@ -2,13 +2,17 @@ name: Mantener activa y respaldar la base de datos de espacios
 
 # Los proyectos gratuitos de Supabase se pausan solos tras 7 días sin
 # actividad, y entonces añadir espacios desde la web falla ("Failed to
-# fetch"). Esta consulta cada 3 días lo mantiene activo y, de paso, guarda
+# fetch"). Esta consulta diaria lo mantiene activo y, de paso, guarda
 # una copia de todos los espacios de la comunidad como artefacto (90 días),
 # para que nunca se pierdan aunque le pase algo al proyecto.
+#
+# GitHub desactiva los workflows programados tras 60 días sin commits en el
+# repositorio; el último paso vuelve a activarlo en cada ejecución para que
+# eso no ocurra.
 
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 6 * * *'
   push:
     branches: [main]
     paths: ['.github/workflows/supabase-keepalive.yml']
@@ -16,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   keepalive:
@@ -56,3 +61,9 @@ jobs:
           name: espacios-comunidad-${{ github.run_id }}
           path: backup/espacios-comunidad.json
           retention-days: 90
+
+      - name: Evitar que GitHub desactive este workflow por inactividad
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"
