@@ -32,10 +32,16 @@ jobs:
             exit 1
           fi
           mkdir -p backup
-          status=$(curl -sS -o backup/espacios-comunidad.json -w '%{http_code}' --max-time 30 \
-            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            "$SUPABASE_URL/rest/v1/espacios_comunidad?select=id,nombre,descripcion,categoria,latitud,longitud,imagen_url,autor_nombre,created_at,updated_at&order=created_at.asc") || status=000
-          echo "HTTP $status"
+          # Reintenta ante cortes momentáneos (p. ej. HTTP 5xx/526 de Cloudflare
+          # delante de Supabase) para no dar falsas alarmas.
+          for intento in 1 2 3 4 5; do
+            status=$(curl -sS -o backup/espacios-comunidad.json -w '%{http_code}' --max-time 30 \
+              -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              "$SUPABASE_URL/rest/v1/espacios_comunidad?select=id,nombre,descripcion,categoria,latitud,longitud,imagen_url,autor_nombre,created_at,updated_at&order=created_at.asc") || status=000
+            echo "Intento $intento: HTTP $status"
+            [ "$status" = "200" ] && break
+            [ "$intento" -lt 5 ] && sleep 120
+          done
           if [ "$status" != "200" ]; then
             head -c 500 backup/espacios-comunidad.json 2>/dev/null || true
             echo
